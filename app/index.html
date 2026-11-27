@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DompetKeluarga — Anggaran Rumah Tangga</title>
+<meta name="description" content="DompetKeluarga: anggaran rumah tangga Keluarga Santoso. Catat pemasukan dan pengeluaran, atur batas tiap kategori, pantau tabungan, semua tersimpan di perangkat Anda.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f5d4f'/%3E%3Ctext x='32' y='42' font-size='24' font-family='Arial' font-weight='bold' fill='%23f2a33c' text-anchor='middle'%3ERp%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#/dashboard" aria-label="DompetKeluarga — ke Dashboard">
+      <span class="brand-mark" aria-hidden="true">Rp</span>
+      <span class="brand-text"><strong>DompetKeluarga</strong><small>Anggaran rumah tangga · Keluarga Santoso</small></span>
+    </a>
+    <nav class="mainnav" aria-label="Navigasi utama">
+      <a href="#/dashboard" data-nav="dashboard">Dashboard</a>
+      <a href="#/transaksi" data-nav="transaksi">Transaksi</a>
+      <a href="#/kategori" data-nav="kategori">Kategori</a>
+      <a href="#/bulanan" data-nav="bulanan">Bulanan</a>
+      <a href="#/ringkasan" data-nav="ringkasan">Ringkasan</a>
+      <a href="#/tujuan" data-nav="tujuan">Tujuan Tabungan</a>
+    </nav>
+    <button class="btn btn-primary btn-add-top" id="btn-add-quick" type="button">+ Tambah Transaksi</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <noscript><p class="noscript-note">DompetKeluarga butuh JavaScript untuk menampilkan angka dan grafik. Aktifkan JavaScript lalu muat ulang halaman ini.</p></noscript>
+
+  <!-- ======================= DASHBOARD ======================= -->
+  <section id="page-dashboard" class="page" aria-labelledby="h-dashboard">
+    <div class="page-head">
+      <div>
+        <h1 id="h-dashboard">Dashboard</h1>
+        <p class="page-sub" id="dashboard-period">Ringkasan keuangan keluarga bulan ini.</p>
+      </div>
+      <div class="head-actions">
+        <label class="month-picker">Bulan
+          <select id="dashboard-month" aria-label="Pilih bulan dashboard"></select>
+        </label>
+        <button class="btn btn-primary" id="btn-add-from-dashboard" type="button">+ Tambah Transaksi</button>
+      </div>
+    </div>
+
+    <div class="cards" id="dashboard-cards">
+      <article class="card stat income">
+        <p class="stat-label">Pemasukan</p>
+        <p class="stat-value" id="stat-income">Rp0</p>
+        <p class="stat-note" id="stat-income-note">—</p>
+      </article>
+      <article class="card stat expense">
+        <p class="stat-label">Pengeluaran</p>
+        <p class="stat-value" id="stat-expense">Rp0</p>
+        <p class="stat-note" id="stat-expense-note">—</p>
+      </article>
+      <article class="card stat balance">
+        <p class="stat-label">Sisa Uang</p>
+        <p class="stat-value" id="stat-balance">Rp0</p>
+        <p class="stat-note" id="stat-balance-note">—</p>
+      </article>
+      <article class="card stat savings">
+        <p class="stat-label">Tingkat Tabungan</p>
+        <p class="stat-value" id="stat-rate">0%</p>
+        <p class="stat-note" id="stat-rate-note">—</p>
+      </article>
+    </div>
+
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-head">
+          <h2>Pengeluaran per Kategori</h2>
+          <a class="link-more" href="#/kategori">Lihat kategori →</a>
+        </div>
+        <div id="dashboard-category-bars" class="bar-list" aria-live="polite"></div>
+      </article>
+      <article class="card">
+        <div class="card-head">
+          <h2>Kesehatan Anggaran</h2>
+          <a class="link-more" href="#/ringkasan">Lihat ringkasan →</a>
+        </div>
+        <ul class="health-list" id="dashboard-health"></ul>
+      </article>
+    </div>
+
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-head">
+          <h2>Transaksi Terakhir</h2>
+          <a class="link-more" href="#/transaksi">Semua transaksi →</a>
+        </div>
+        <ol class="tx-list" id="dashboard-recent"></ol>
+      </article>
+      <article class="card">
+        <div class="card-head">
+          <h2>Tujuan Tabungan</h2>
+          <a class="link-more" href="#/tujuan">Semua tujuan →</a>
+        </div>
+        <div id="dashboard-goals" class="goal-mini-list"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ======================= TRANSAKSI ======================= -->
+  <section id="page-transaksi" class="page" aria-labelledby="h-transaksi" hidden>
+    <div class="page-head">
+      <div>
+        <h1 id="h-transaksi">Transaksi</h1>
+        <p class="page-sub">Semua pemasukan dan pengeluaran keluarga. Klik <strong>Ubah</strong> untuk mengedit, <strong>Hapus</strong> untuk menghapus.</p>
+      </div>
+      <button class="btn btn-primary" id="btn-add-from-tx" type="button">+ Tambah Transaksi</button>
+    </div>
+
+    <div class="card filters" role="search" aria-label="Saring transaksi">
+      <label>Bulan
+        <select id="tx-filter-month" aria-label="Saring bulan"></select>
+      </label>
+      <label>Jenis
+        <select id="tx-filter-type" aria-label="Saring jenis">
+          <option value="all">Semua</option>
+          <option value="income">Pemasukan</option>
+          <option value="expense">Pengeluaran</option>
+        </select>
+      </label>
+      <label>Kategori
+        <select id="tx-filter-category" aria-label="Saring kategori"></select>
+      </label>
+      <label class="filter-search">Cari
+        <input type="search" id="tx-filter-search" placeholder="cth: pasar, listrik, gaji…" aria-label="Cari transaksi">
+      </label>
+      <button class="btn btn-ghost" id="tx-filter-reset" type="button">Atur Ulang</button>
+    </div>
+
+    <div class="card">
+      <p class="tx-summary" id="tx-summary" aria-live="polite"></p>
+      <div class="table-scroll">
+        <table class="tx-table">
+          <thead>
+            <tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th>Jenis</th><th class="num">Jumlah</th><th>Aksi</th></tr>
+          </thead>
+          <tbody id="tx-tbody"></tbody>
+        </table>
+      </div>
+      <p class="empty-note" id="tx-empty" hidden>Tidak ada transaksi yang cocok dengan saringan ini.</p>
+    </div>
+  </section>
+
+  <!-- ======================= KATEGORI ======================= -->
+  <section id="page-kategori" class="page" aria-labelledby="h-kategori" hidden>
+    <div class="page-head">
+      <div>
+        <h1 id="h-kategori">Kategori &amp; Batas Bulanan</h1>
+        <p class="page-sub">Tiap kategori pengeluaran punya batas bulanan. Bar menunjukkan berapa yang sudah terpakai bulan ini.</p>
+      </div>
+      <button class="btn btn-primary" id="btn-add-category" type="button">+ Tambah Kategori</button>
+    </div>
+    <div class="card filters">
+      <label>Bulan
+        <select id="cat-month" aria-label="Pilih bulan kategori"></select>
+      </label>
+      <p class="filter-hint" id="cat-total-note" aria-live="polite"></p>
+    </div>
+    <div class="category-grid" id="category-grid"></div>
+  </section>
+
+  <!-- ======================= BULANAN ======================= -->
+  <section id="page-bulanan" class="page" aria-labelledby="h-bulanan" hidden>
+    <div class="page-head">
+      <div>
+        <h1 id="h-bulanan">Tampilan Bulanan</h1>
+        <p class="page-sub">Bandingkan bulan ini dengan bulan lalu, kategori demi kategori.</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn" id="month-prev" type="button">← Bulan Lalu</button>
+        <label class="month-picker">Bulan
+          <select id="monthly-month" aria-label="Pilih bulan"></select>
+        </label>
+        <button class="btn" id="month-next" type="button">Bulan Berikutnya →</button>
+      </div>
+    </div>
+
+    <div class="cards" id="monthly-cards">
+      <article class="card stat income">
+        <p class="stat-label">Pemasukan bulan ini</p>
+        <p class="stat-value" id="monthly-income">Rp0</p>
+        <p class="stat-note" id="monthly-income-diff">—</p>
+      </article>
+      <article class="card stat expense">
+        <p class="stat-label">Pengeluaran bulan ini</p>
+        <p class="stat-value" id="monthly-expense">Rp0</p>
+        <p class="stat-note" id="monthly-expense-diff">—</p>
+      </article>
+      <article class="card stat balance">
+        <p class="stat-label">Sisa bulan ini</p>
+        <p class="stat-value" id="monthly-balance">Rp0</p>
+        <p class="stat-note" id="monthly-balance-diff">—</p>
+      </article>
+    </div>
+
+    <article class="card">
+      <div class="card-head"><h2>Per Kategori — bulan ini vs bulan lalu</h2></div>
+      <div class="table-scroll">
+        <table class="tx-table">
+          <thead>
+            <tr><th>Kategori</th><th class="num">Bulan ini</th><th class="num">Bulan lalu</th><th class="num">Selisih</th><th class="num">Batas</th></tr>
+          </thead>
+          <tbody id="monthly-tbody"></tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><h2>Arus Kas 6 Bulan Terakhir</h2></div>
+      <canvas id="monthly-trend" width="960" height="300" role="img" aria-label="Grafik batang pemasukan dan pengeluaran enam bulan terakhir"></canvas>
+      <p class="chart-note" id="monthly-trend-note"></p>
+    </article>
+  </section>
+
+  <!-- ======================= RINGKASAN ======================= -->
+  <section id="page-ringkasan" class="page" aria-labelledby="h-ringkasan" hidden>
+    <div class="page-head">
+      <div>
+        <h1 id="h-ringkasan">Ringkasan &amp; Grafik</h1>
+        <p class="page-sub" id="summary-period">Ke mana perginya uang keluarga bulan ini.</p>
+      </div>
+      <label class="month-picker">Bulan
+        <select id="summary-month" aria-label="Pilih bulan ringkasan"></select>
+      </label>
+    </div>
+
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-head"><h2>Donat Pengeluaran</h2></div>
+        <canvas id="summary-donut" width="520" height="360" role="img" aria-label="Grafik donat pengeluaran per kategori"></canvas>
+        <ul class="legend" id="summary-legend"></ul>
+      </article>
+      <article class="card">
+        <div class="card-head"><h2>Pengeluaran Terbesar</h2></div>
+        <ol class="top-list" id="summary-top"></ol>
+      </article>
+    </div>
+
+    <article class="card">
+      <div class="card-head"><h2>Pemasukan vs Pengeluaran — 6 Bulan</h2></div>
+      <canvas id="summary-trend" width="960" height="300" role="img" aria-label="Grafik tren pemasukan dan pengeluaran enam bulan terakhir"></canvas>
+      <p class="chart-note" id="summary-trend-note"></p>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><h2>Catatan untuk Keluarga</h2></div>
+      <ul class="insights" id="summary-insights"></ul>
+    </article>
+  </section>
+
+  <!-- ======================= TUJUAN ======================= -->
+  <section id="page-tujuan" class="page" aria-labelledby="h-tujuan" hidden>
+    <div class="page-head">
+      <div>
+        <h1 id="h-tujuan">Tujuan Tabungan</h1>
+        <p class="page-sub">Tabungan yang sedang dikumpulkan keluarga, beserta progres dan target tanggalnya.</p>
+      </div>
+      <button class="btn btn-primary" id="btn-add-goal" type="button">+ Tambah Tujuan</button>
+    </div>
+    <div class="cards" id="goals-summary">
+      <article class="card stat savings">
+        <p class="stat-label">Total Terkumpul</p>
+        <p class="stat-value" id="goals-total-saved">Rp0</p>
+        <p class="stat-note" id="goals-total-note">—</p>
+      </article>
+      <article class="card stat balance">
+        <p class="stat-label">Total Target</p>
+        <p class="stat-value" id="goals-total-target">Rp0</p>
+        <p class="stat-note" id="goals-total-pct">—</p>
+      </article>
+      <article class="card stat income">
+        <p class="stat-label">Tujuan Tercapai</p>
+        <p class="stat-value" id="goals-done-count">0 dari 0</p>
+        <p class="stat-note" id="goals-done-note">—</p>
+      </article>
+    </div>
+    <div class="goal-grid" id="goal-grid"></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p><strong>DompetKeluarga</strong> — anggaran rumah tangga Keluarga Santoso, Jakarta. Semua data tersimpan di perangkat Anda sendiri (penyimpanan lokal peramban); tidak ada data yang dikirim ke mana pun. Angka dalam Rupiah.</p>
+    <p class="footer-links"><a href="#/dashboard">Dashboard</a> · <a href="#/transaksi">Transaksi</a> · <a href="#/kategori">Kategori</a> · <a href="#/bulanan">Bulanan</a> · <a href="#/ringkasan">Ringkasan</a> · <a href="#/tujuan">Tujuan Tabungan</a></p>
+  </div>
+</footer>
+
+<div class="modal-backdrop" id="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <h2 id="modal-title">Form</h2>
+      <button class="btn btn-ghost modal-close" id="modal-close" type="button" aria-label="Tutup">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>
